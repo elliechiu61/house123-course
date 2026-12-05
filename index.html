@@ -447,13 +447,13 @@
         <select id="fHold" onchange="renderReno()"><option value="all">全部持有</option></select></div>
       <div class="fgrp"><label style="font-size:11px;font-weight:700;color:var(--muted)">改建標籤</label>
         <select id="fStage" onchange="renderReno()"><option value="all">全部改建</option></select></div>
-      <div class="fgrp"><label style="font-size:11px;font-weight:700;color:var(--muted)">陪跑標籤</label>
+      <div class="fgrp partner-hide"><label style="font-size:11px;font-weight:700;color:var(--muted)">陪跑標籤</label>
         <select id="fRole" onchange="renderReno()"><option value="__none__">未設定</option><option value="all" selected>全部標籤</option><option value="純紀錄">純紀錄</option><option value="陪跑">陪跑</option><option value="主導">主導</option></select></div>
       <div class="fgrp"><label style="font-size:11px;font-weight:700;color:var(--muted)">搜尋地址</label>
         <input id="renoSearch" type="search" placeholder="輸入部分地址…" oninput="renderReno()" style="min-width:180px"></div>
       <div class="spacer"></div>
       <button class="btn" onclick="openLeadTable()">📋 主導物件總表</button>
-      <button class="btn primary" onclick="openPropModalReno()">＋ 新增物件</button>
+      <button class="btn primary partner-hide" onclick="openPropModalReno()">＋ 新增物件</button>
     </div>
     <div class="resultline" id="renoLine"></div>
     <div class="propgrid" id="propgrid"></div>
