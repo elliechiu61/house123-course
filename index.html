@@ -91,6 +91,14 @@
   body.role-assistant .admin-only,
   body.role-assistant .propcol,
   body.role-assistant .name .pin{display:none !important}
+  /* 夥伴角色：只留「物件改建專區」，隱藏學員列表/統計/待辦/班級列/管理功能/屋主下拉 */
+  body.role-partner #vList,
+  body.role-partner #vStats,
+  body.role-partner #btnTodo,
+  body.role-partner #cohorts,
+  body.role-partner #btnAddStudent,
+  body.role-partner .partner-hide,
+  body.role-partner #ownerTrack{display:none !important}
   .robadge{display:inline-block;font-size:11px;font-weight:700;color:#B0771C;background:#fdf3e2;border:1px solid #e9d5ad;border-radius:6px;padding:2px 8px;margin-left:8px}
   .leadtbl{width:100%;border-collapse:collapse;font-size:13px}
   .leadtbl th,.leadtbl td{white-space:nowrap;padding:8px 10px;border-bottom:1px solid var(--line-soft);text-align:left}
@@ -366,16 +374,16 @@
     </div>
     <div class="spacer"></div>
     <button class="btn" id="btnTodo" onclick="setView('todo')">待辦項目</button>
-    <button class="btn admin-only" onclick="openCohortMgr()">班級管理</button>
-    <button class="btn admin-only" onclick="openTagMgr()">標籤管理</button>
-    <button class="btn admin-only" onclick="openImport()">匯入 Excel</button>
-    <button class="btn admin-only" onclick="openDupCheck()">🧹 檢查重複</button>
-    <button class="btn" onclick="exportCsv()">匯出 CSV</button>
-    <button class="btn admin-only" onclick="backupAll()">備份</button>
-    <button class="btn admin-only" onclick="document.getElementById('restoreFile').click()">還原</button>
+    <button class="btn admin-only partner-hide" onclick="openCohortMgr()">班級管理</button>
+    <button class="btn admin-only partner-hide" onclick="openTagMgr()">標籤管理</button>
+    <button class="btn admin-only partner-hide" onclick="openImport()">匯入 Excel</button>
+    <button class="btn admin-only partner-hide" onclick="openDupCheck()">🧹 檢查重複</button>
+    <button class="btn partner-hide" onclick="exportCsv()">匯出 CSV</button>
+    <button class="btn admin-only partner-hide" onclick="backupAll()">備份</button>
+    <button class="btn admin-only partner-hide" onclick="document.getElementById('restoreFile').click()">還原</button>
     <input type="file" id="restoreFile" accept=".json" style="display:none" onchange="restorePicked(this)">
-    <button class="btn admin-only" onclick="openLinkExisting()">＋ 加入既有學員</button>
-    <button class="btn primary" onclick="openAdd()">＋ 新增學員</button>
+    <button class="btn admin-only partner-hide" onclick="openLinkExisting()">＋ 加入既有學員</button>
+    <button class="btn primary" id="btnAddStudent" onclick="openAdd()">＋ 新增學員</button>
   </div>
 
   <div id="storeStatus" style="font-size:12.5px;font-weight:700;margin:2px 2px 12px"></div>
@@ -909,8 +917,10 @@ async function startApp(){
     await sSet("students:c1",JSON.stringify([])); await saveCohorts();
   }
   await ensureUids();
+  if(isPartner()) activeCohort="__all__";          // 夥伴：固定跨班總覽
   students=await loadActiveStudents();
   buildRegionOptions(); buildStageOptions(); buildStatusFilterOptions(); renderCohorts(); buildFlagChips(); render();
+  if(isPartner()){ const fr=document.getElementById("fRole"); if(fr) fr.value="主導"; setView("reno"); }   // 夥伴：只看主導物件、進物件改建專區
   subscribeRealtime();
   handleRenoDeepLink();
   setTimeout(()=>{ if(typeof fitTable==="function") fitTable(); },300);
@@ -979,6 +989,7 @@ async function _doCohortCounts(){
   const allS=document.querySelector('[data-cnt="__all__"]'); if(allS && allS.textContent!==String(total)) allS.textContent=total;
 }
 async function switchCohort(cid){
+  if(isPartner()) cid="__all__";   // 夥伴固定跨班，不切單班
   activeCohort=cid; students=await loadActiveStudents(); await sSet("activeCohort",cid);
   selectedId=null; selected=new Set(); closeDrawer(); renderCohorts(); render();
 }
@@ -1155,12 +1166,16 @@ function setSort(key){if(sort.key===key)sort.dir*=-1;else{sort.key=key;sort.dir=
 /* ---------- 角色權限：助教 ----------
    助教可新增學員、只能編輯自己新增的學員，看不到物件資料。前端限制（UI 層）。 */
 const ASSISTANT_EMAILS=["service@house123.com.tw"];
+/* 夥伴角色：只看「主導」物件(跨班)、可更新物件進度、看不到學員列表與個資。前端限制(UI 層)。 */
+const PARTNER_EMAILS=["ineed0113@gmail.com"];
 function isAssistant(){ return !!(currentUser && ASSISTANT_EMAILS.includes(((currentUser.email)||"").trim().toLowerCase())); }
+function isPartner(){ return !!(currentUser && PARTNER_EMAILS.includes(((currentUser.email)||"").trim().toLowerCase())); }
 function canEditStudent(s){ return !isAssistant() || !!(s && s.createdBy && currentUser && s.createdBy===currentUser.email); }
-function applyRole(){ document.body.classList.toggle("role-assistant", isAssistant()); }
+function applyRole(){ document.body.classList.toggle("role-assistant", isAssistant()); document.body.classList.toggle("role-partner", isPartner()); }
 function guardEdit(s){ if(canEditStudent(s)) return true; toast("助教僅能編輯自己新增的學員"); return false; }
 
 function setView(v){
+  if(isPartner() && v!=="reno"){ v="reno"; }   // 夥伴只能停在物件改建專區
   if(isAssistant() && v==="reno"){ toast("助教無法檢視物件資料"); v="list"; }
   view=v;
   document.body.classList.remove("scrolled");
@@ -1842,7 +1857,8 @@ function renderReno(){
   renderRenoDash();
   const stageF=document.getElementById("fStage").value;
   const holdEl=document.getElementById("fHold"); const holdF=holdEl?holdEl.value:"all";
-  const roleEl=document.getElementById("fRole"); const roleF=roleEl?roleEl.value:"all";
+  const roleEl=document.getElementById("fRole"); let roleF=roleEl?roleEl.value:"all";
+  if(isPartner()) roleF="主導";   // 夥伴只看「主導」物件
   const qEl=document.getElementById("renoSearch"); const q=(qEl?qEl.value:"").trim().toLowerCase();
   let items=allProperties();
   const eqOrNone=(val,f)=> f==="__none__" ? !(val||"") : (val||"")===f;
@@ -1925,6 +1941,7 @@ function initAutoGrow(root){
 
 /* student drawer */
 function openDrawer(id,keepHist,cohort){
+  if(isPartner()) return;   // 夥伴不開啟學員抽屜（看不到學員個資）
   if(activeCohort==="__all__"){
     // 「全部」檢視下各班 id 會重號，必須用「班級＋id」唯一定位，否則會開到別班的同號學員（資料寫回錯班＝複製）
     const s0=(cohort!=null?students.find(x=>x.id===id&&x.__cohort===cohort):students.find(x=>x.id===id));
@@ -2368,7 +2385,7 @@ function openProperty(sid,pid,keepHist){
       '<div class="miniL" style="margin-top:8px">改建標籤</div>'+renoStatusSelect("rRenoStatus",p.renoStatus||"")+
     '</div>'+
     '<div class="track"><h4>陪跑標籤</h4>'+renoRoleSelect("rRole",p.role||"")+'</div>'+
-    '<div class="track"><h4>屋主</h4>'+ownerSelect("rOwner",s.id)+'<div style="color:var(--muted);font-size:12px;margin-top:6px">改成其他學員並按「儲存變更」，即可把此物件搬到該學員名下。</div></div>'+
+    '<div class="track" id="ownerTrack"><h4>屋主</h4>'+ownerSelect("rOwner",s.id)+'<div style="color:var(--muted);font-size:12px;margin-top:6px">改成其他學員並按「儲存變更」，即可把此物件搬到該學員名下。</div></div>'+
     '<div class="track"><h4>待辦事項</h4>'+propTodoHtml(p)+'</div>'+
     '<div class="track"><h4>物件資料</h4>'+
       '<div class="hint" style="margin-bottom:8px">地址請在最上方標題直接編輯</div>'+
