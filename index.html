@@ -1885,7 +1885,8 @@ function renderReno(){
     card.innerHTML='<div class="addr">'+esc(p.address||"未填地址")+'</div>'+
       '<div class="owner">'+ownerLine+'</div>'+pill+rolePill+
       (p.handoverDate?'<div class="stepwrap"><div class="lbl"><span>交屋日期</span><span>'+esc(p.handoverDate)+'</span></div></div>':'')+
-      (p.agent?'<div class="stepwrap"><div class="lbl"><span>仲介</span><span>'+esc(p.agent)+'</span></div></div>':'');
+      (p.agent?'<div class="stepwrap"><div class="lbl"><span>仲介</span><span>'+esc(p.agent)+'</span></div></div>':'')+
+      ((p.developer||p.builder)?'<div class="stepwrap"><div class="lbl"><span>開發商/建商</span><span>'+esc([p.developer,p.builder].filter(Boolean).join(' / '))+'</span></div></div>':'');
     grid.appendChild(card);
   });
 }
@@ -2395,7 +2396,6 @@ function openProperty(sid,pid,keepHist){
       '<div class="grid2" style="margin-top:8px"><div><div class="miniL">仲介</div><input class="din" id="rAgent" value="'+esc(p.agent||"")+'"></div>'+
       '<div><div class="miniL">成交總價</div><input class="din" id="rPrice" value="'+esc(p.price||"")+'" '+unitAttr("萬")+'>'+
         '<button type="button" class="btn sm" style="margin-top:6px" onclick="openLvrLookup()" title="開啟內政部實價登錄查詢，把查到的成交總價與交易日期填回">🔍 查實價登錄</button></div></div>'+
-      '<div class="grid2" style="margin-top:8px">'+pIn("開發商","rDeveloper",p.developer)+pIn("建商","rBuilder",p.builder)+'</div>'+
       '<div class="miniL" style="margin-top:8px">登記人</div><input class="din" id="rRegistrant" value="'+esc(p.registrant||"")+'">'+
     '</div>'+
         '<div class="track"><h4>財務・成本</h4>'+
@@ -2477,6 +2477,7 @@ function openProperty(sid,pid,keepHist){
       '</div>'+
       '<div class="grid2" style="margin-top:8px"><div><div class="miniL">地號</div><input class="din" id="rParcel" value="'+esc(p.parcel||"")+'"></div>'+
       '<div><div class="miniL">整宗基地面積</div><input class="din" id="rSiteArea" value="'+esc(p.siteArea||"")+'" '+unitAttr("坪")+'></div></div>'+
+      '<div class="grid2" style="margin-top:8px">'+pIn("開發商","rDeveloper",p.developer)+pIn("建商","rBuilder",p.builder)+'</div>'+
     '</div>'+
     '<div class="track"><h4>改建進度備註</h4><textarea class="din" id="rNote" style="min-height:60px" placeholder="整合戶數、送件進度、建商、權變比例、卡關點…">'+esc(p.renovNote||"")+'</textarea></div>'+
     '<div class="track"><h4>舊屋</h4>'+
