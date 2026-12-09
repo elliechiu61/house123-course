@@ -450,7 +450,7 @@
       <div class="fgrp partner-hide"><label style="font-size:11px;font-weight:700;color:var(--muted)">陪跑標籤</label>
         <select id="fRole" onchange="renderReno()"><option value="__none__">未設定</option><option value="all" selected>全部標籤</option><option value="純紀錄">純紀錄</option><option value="陪跑">陪跑</option><option value="主導">主導</option></select></div>
       <div class="fgrp"><label style="font-size:11px;font-weight:700;color:var(--muted)">搜尋地址</label>
-        <input id="renoSearch" type="search" placeholder="輸入部分地址…" oninput="renderReno()" style="min-width:180px"></div>
+        <input id="renoSearch" type="search" placeholder="地址、屋主、銀行、仲介、建商…" oninput="renderReno()" style="min-width:180px"></div>
       <div class="spacer"></div>
       <button class="btn" onclick="openLeadTable()">📋 主導物件總表</button>
       <button class="btn primary partner-hide" onclick="openPropModalReno()">＋ 新增物件</button>
@@ -1867,7 +1867,13 @@ function renderReno(){
   if(stageF!=="all") items=items.filter(x=>eqOrNone(x.p.renoStatus,stageF));
   if(holdF!=="all") items=items.filter(x=>eqOrNone(x.p.status,holdF));
   if(roleF!=="all") items=items.filter(x=>eqOrNone(x.p.role,roleF));
-  if(q) items=items.filter(x=>(x.p.address||"").toLowerCase().includes(q));
+  if(q) items=items.filter(({s,p})=>{
+    const hay=[p.address, s.name, p.agent, p.registrant, p.price, p.renovNote,
+      p.developer, p.builder, p.parcel, p.role,
+      (p.loan01||{}).bank, (p.loan04||{}).bank, p.rentAgent, p.mgmtAgent
+    ].filter(Boolean).join(' ').toLowerCase();
+    return hay.includes(q);
+  });
   const grid=document.getElementById("propgrid");
   document.getElementById("renoLine").innerHTML="共 <b>"+items.length+"</b> 件物件";
   document.getElementById("renoEmpty").style.display=items.length?"none":"block";
