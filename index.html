@@ -448,7 +448,7 @@
       <div class="fgrp"><label style="font-size:11px;font-weight:700;color:var(--muted)">改建標籤</label>
         <select id="fStage" onchange="renderReno()"><option value="all">全部改建</option></select></div>
       <div class="fgrp partner-hide"><label style="font-size:11px;font-weight:700;color:var(--muted)">陪跑標籤</label>
-        <select id="fRole" onchange="renderReno()"><option value="__none__">未設定</option><option value="all" selected>全部標籤</option><option value="純紀錄">純紀錄</option><option value="陪跑">陪跑</option><option value="主導">主導</option></select></div>
+        <select id="fRole" onchange="renderReno()"><option value="__none__">未設定</option><option value="__set__">已設定</option><option value="all" selected>全部標籤</option><option value="純紀錄">純紀錄</option><option value="陪跑">陪跑</option><option value="主導">主導</option></select></div>
       <div class="fgrp"><label style="font-size:11px;font-weight:700;color:var(--muted)">搜尋地址</label>
         <input id="renoSearch" type="search" placeholder="地址、屋主、銀行、仲介、建商…" oninput="renderReno()" style="min-width:180px"></div>
       <div class="spacer"></div>
@@ -1867,7 +1867,8 @@ function renderReno(){
   const eqOrNone=(val,f)=> f==="__none__" ? !(val||"") : (val||"")===f;
   if(stageF!=="all") items=items.filter(x=>eqOrNone(x.p.renoStatus,stageF));
   if(holdF!=="all") items=items.filter(x=>eqOrNone(x.p.status,holdF));
-  if(roleF!=="all") items=items.filter(x=>eqOrNone(x.p.role,roleF));
+  if(roleF==="__set__") items=items.filter(x=>!!(x.p.role||""));
+  else if(roleF!=="all") items=items.filter(x=>eqOrNone(x.p.role,roleF));
   if(q) items=items.filter(({s,p})=>{
     const hay=[p.address, s.name, p.agent, p.registrant, p.price, p.renovNote,
       p.developer, p.builder, p.parcel, p.role,
